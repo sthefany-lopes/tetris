@@ -24,10 +24,14 @@ from src.settings import (
     MENU_LABEL_TRAINING,
     MENU_LABEL_HOW_TO_PLAY,
     MENU_LABEL_EXIT,
+    MENU_LABEL_MUSIC_ON,
+    MENU_LABEL_MUSIC_OFF,
     FOOTER_LEFT_TEXT,
 )
 from src.ui.components.button import Button
-from src.ui.resources.fonts import get_font
+from src.ui.components.text_toggle import TextToggle
+from src.resources.fonts import get_font
+from src.resources.music import play_music, pause_music, unpause_music
 
 
 class MainMenu:
@@ -49,12 +53,13 @@ class MainMenu:
         self.font_footer = get_font(8)
 
         self.buttons = self._create_buttons()
+        self.music_toggle = self._create_music_toggle()
 
-        # Navegação por teclado
         self.selected_index = 0
         self.last_mouse_position = pygame.mouse.get_pos()
-
         self._sync_selection()
+
+        play_music()
 
     def _create_buttons(self) -> list[Button]:
         """
@@ -94,6 +99,29 @@ class MainMenu:
             )
 
         return buttons
+
+    def _create_music_toggle(self) -> TextToggle:
+        """
+        Cria o texto de alternância de música exibido no canto superior direito.
+        """
+        return TextToggle(
+            font=self.font_footer,
+            label_on=MENU_LABEL_MUSIC_ON,
+            label_off=MENU_LABEL_MUSIC_OFF,
+            color_on=COLOR_WHITE,
+            color_off=COLOR_GRAY,
+            topright=(WINDOW_WIDTH - 24, 24),
+            callback=self._on_music_toggle,
+        )
+
+    def _on_music_toggle(self, enabled: bool) -> None:
+        """
+        Liga ou desliga a música de fundo.
+        """
+        if enabled:
+            unpause_music()
+        else:
+            pause_music()
 
     def on_play_online(self) -> None:
         """
@@ -192,6 +220,8 @@ class MainMenu:
                 elif event.type == pygame.KEYDOWN:
                     self._handle_key(event)
 
+                self.music_toggle.handle_event(event)
+
                 for button in self.buttons:
                     button.handle_event(event)
 
@@ -223,6 +253,8 @@ class MainMenu:
 
         for button in self.buttons:
             button.draw(self.screen)
+
+        self.music_toggle.draw(self.screen)
 
         self._draw_footer()
 

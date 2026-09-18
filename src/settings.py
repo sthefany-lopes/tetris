@@ -9,6 +9,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 ASSETS_DIR = BASE_DIR / "assets"
 FONTS_DIR = ASSETS_DIR / "fonts"
 IMAGES_DIR = ASSETS_DIR / "images"
+SOUNDS_DIR = ASSETS_DIR / "sounds"
 
 
 # Fontes
@@ -16,15 +17,19 @@ FONT_PATH = FONTS_DIR / "PressStart2P.ttf"
 FONT_NAME_FALLBACK = "arial"
 
 
+# Ícone
+ICON_PATH = IMAGES_DIR / "icon.png"
+
+
+# Música de fundo
+BACKGROUND_MUSIC_PATH = SOUNDS_DIR / "background.mp3"
+
+
 # Janela
 WINDOW_WIDTH = 1024
 WINDOW_HEIGHT = 576
 WINDOW_TITLE = "Tetris"
 FPS = 60
-
-
-# Ícone
-ICON_PATH = IMAGES_DIR / "icon.png"
 
 
 # Paleta de cores
@@ -54,7 +59,7 @@ COLOR_BUTTON_BORDER_HIGHLIGHT = (129, 140, 248)
 APP_VERSION = "v0.1.0"
 
 
-# Textos do mMenu principal
+# Textos do menu principal
 GAME_TITLE = "TETRIS"
 GAME_SUBTITLE = "BATTLE ARENA"
 GAME_TAGLINE = "Two players • One battle"
@@ -63,5 +68,8 @@ MENU_LABEL_PLAY_ONLINE = "PLAY ONLINE"
 MENU_LABEL_TRAINING = "TRAINING"
 MENU_LABEL_HOW_TO_PLAY = "HOW TO PLAY"
 MENU_LABEL_EXIT = "EXIT"
+
+MENU_LABEL_MUSIC_ON = "Music: ON"
+MENU_LABEL_MUSIC_OFF = "Music: OFF"
 
 FOOTER_LEFT_TEXT = "Multiplayer"
