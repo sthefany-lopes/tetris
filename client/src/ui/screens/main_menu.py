@@ -17,21 +17,24 @@ from src.settings import (
     COLOR_PIECE_PINK,
     COLOR_PIECE_YELLOW,
     APP_VERSION,
-    GAME_TITLE,
-    GAME_SUBTITLE,
-    GAME_TAGLINE,
-    MENU_LABEL_PLAY_ONLINE,
-    MENU_LABEL_TRAINING,
-    MENU_LABEL_HOW_TO_PLAY,
-    MENU_LABEL_EXIT,
-    MENU_LABEL_MUSIC_ON,
-    MENU_LABEL_MUSIC_OFF,
-    FOOTER_LEFT_TEXT,
+    GAME_MODE_LABEL,
 )
 from src.ui.components.button import Button
 from src.ui.components.text_toggle import TextToggle
 from src.resources.fonts import get_font
 from src.resources.music import play_music, pause_music, unpause_music
+from src.ui.screens.how_to_play import show_how_to_play
+
+GAME_TITLE = "TETRIS"
+GAME_SUBTITLE = "BATTLE ARENA"
+GAME_TAGLINE = "Two players • One battle"
+
+MENU_LABEL_PLAY_ONLINE = "PLAY ONLINE"
+MENU_LABEL_HOW_TO_PLAY = "HOW TO PLAY"
+MENU_LABEL_EXIT = "EXIT"
+
+MENU_LABEL_MUSIC_ON = "Music: ON"
+MENU_LABEL_MUSIC_OFF = "Music: OFF"
 
 
 class MainMenu:
@@ -70,11 +73,10 @@ class MainMenu:
         button_gap = 14
 
         start_x = (WINDOW_WIDTH - button_width) // 2
-        start_y = 260
+        start_y = 315
 
         labels = [
             (MENU_LABEL_PLAY_ONLINE, self.on_play_online),
-            (MENU_LABEL_TRAINING, self.on_training),
             (MENU_LABEL_HOW_TO_PLAY, self.on_how_to_play),
             (MENU_LABEL_EXIT, self.on_exit),
         ]
@@ -130,19 +132,12 @@ class MainMenu:
         print("[Menu] 'Play Online' selecionado")
         # TODO: transicionar para a tela de partida
 
-    def on_training(self) -> None:
-        """
-        Inicia a ação para entrar no modo de treinamento.
-        """
-        print("[Menu] 'Training' selecionado")
-        # TODO: transicionar para o modo treino
-
     def on_how_to_play(self) -> None:
         """
         Inicia a ação para exibir as instruções do jogo.
         """
-        print("[Menu] 'How to Play' selecionado")
-        # TODO: transicionar para a tela de instruções
+        show_how_to_play(self.screen, self.music_toggle)
+        self.last_mouse_position = pygame.mouse.get_pos()
 
     def on_exit(self) -> None:
         """
@@ -278,7 +273,7 @@ class MainMenu:
         total_width = len(colors) * square_size + (len(colors) - 1) * square_gap
 
         start_x = center_x - total_width // 2
-        squares_y = 52
+        squares_y = 80
 
         for index, color in enumerate(colors):
             rect = pygame.Rect(
@@ -303,7 +298,7 @@ class MainMenu:
         )
 
         title_rect = title_surface.get_rect(
-            center=(center_x, 120),
+            center=(center_x, 148),
         )
 
         self.screen.blit(title_surface, title_rect)
@@ -316,7 +311,7 @@ class MainMenu:
         )
 
         subtitle_rect = subtitle_surface.get_rect(
-            center=(center_x, 160),
+            center=(center_x, 192),
         )
 
         self.screen.blit(subtitle_surface, subtitle_rect)
@@ -329,7 +324,7 @@ class MainMenu:
         )
 
         tagline_rect = tagline_surface.get_rect(
-            center=(center_x, 184),
+            center=(center_x, 214),
         )
 
         self.screen.blit(tagline_surface, tagline_rect)
@@ -338,30 +333,26 @@ class MainMenu:
         """
         Renderiza as informações exibidas no rodapé da tela.
         """
+        footer_y = WINDOW_HEIGHT - 20
+
         left_surface = self.font_footer.render(
-            FOOTER_LEFT_TEXT,
+            GAME_MODE_LABEL,
             True,
             COLOR_GRAY,
         )
-
-        self.screen.blit(
-            left_surface,
-            (24, WINDOW_HEIGHT - 30),
+        left_rect = left_surface.get_rect(
+            bottomleft=(24, footer_y),
         )
+        self.screen.blit(left_surface, left_rect)
 
         right_surface = self.font_footer.render(
             APP_VERSION,
             True,
             COLOR_GRAY,
         )
-
         right_rect = right_surface.get_rect(
-            bottomright=(
-                WINDOW_WIDTH - 24,
-                WINDOW_HEIGHT - 14,
-            ),
+            bottomright=(WINDOW_WIDTH - 24, footer_y),
         )
-
         self.screen.blit(right_surface, right_rect)
 
 
