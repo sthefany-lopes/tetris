@@ -23,6 +23,7 @@ from src.ui.components.button import Button
 from src.ui.components.text_toggle import TextToggle
 from src.resources.fonts import get_font
 from src.resources.music import play_music, pause_music, unpause_music
+from src.ui.screens.waiting_room import show_waiting_room
 from src.ui.screens.how_to_play import show_how_to_play
 
 GAME_TITLE = "TETRIS"
@@ -90,7 +91,6 @@ class MainMenu:
                 button_width,
                 button_height,
             )
-
             buttons.append(
                 Button(
                     rect,
@@ -129,8 +129,8 @@ class MainMenu:
         """
         Inicia a ação para entrar no modo multiplayer online.
         """
-        print("[Menu] 'Play Online' selecionado")
-        # TODO: transicionar para a tela de partida
+        show_waiting_room(self.screen, self.music_toggle)
+        self.last_mouse_position = pygame.mouse.get_pos()
 
     def on_how_to_play(self) -> None:
         """
@@ -171,13 +171,10 @@ class MainMenu:
         """
         if event.key in (pygame.K_DOWN, pygame.K_s):
             self._move_selection(1)
-
         elif event.key in (pygame.K_UP, pygame.K_w):
             self._move_selection(-1)
-
         elif event.key in (pygame.K_RETURN, pygame.K_KP_ENTER, pygame.K_SPACE):
             self.buttons[self.selected_index].activate()
-
         elif event.key == pygame.K_ESCAPE:
             self.running = False
 
@@ -211,7 +208,6 @@ class MainMenu:
             for event in pygame.event.get():
                 if event.type == pygame.QUIT:
                     self.running = False
-
                 elif event.type == pygame.KEYDOWN:
                     self._handle_key(event)
 
@@ -282,7 +278,6 @@ class MainMenu:
                 square_size,
                 square_size,
             )
-
             pygame.draw.rect(
                 self.screen,
                 color,
@@ -296,11 +291,9 @@ class MainMenu:
             True,
             COLOR_WHITE,
         )
-
         title_rect = title_surface.get_rect(
             center=(center_x, 148),
         )
-
         self.screen.blit(title_surface, title_rect)
 
         # Subtítulo
@@ -309,11 +302,9 @@ class MainMenu:
             True,
             COLOR_ACCENT_BLUE,
         )
-
         subtitle_rect = subtitle_surface.get_rect(
             center=(center_x, 192),
         )
-
         self.screen.blit(subtitle_surface, subtitle_rect)
 
         # Frase abaixo do subtítulo
@@ -322,11 +313,9 @@ class MainMenu:
             True,
             COLOR_GRAY,
         )
-
         tagline_rect = tagline_surface.get_rect(
             center=(center_x, 214),
         )
-
         self.screen.blit(tagline_surface, tagline_rect)
 
     def _draw_footer(self) -> None:

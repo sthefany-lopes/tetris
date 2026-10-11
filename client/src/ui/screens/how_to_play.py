@@ -87,7 +87,6 @@ class HowToPlay:
             button_width,
             button_height,
         )
-
         return Button(
             rect,
             HOW_TO_PLAY_LABEL_BACK,
@@ -124,7 +123,6 @@ class HowToPlay:
                 if event.type == pygame.QUIT:
                     pygame.event.post(pygame.event.Event(pygame.QUIT))
                     self.running = False
-
                 elif event.type == pygame.KEYDOWN:
                     self._handle_key(event)
 
@@ -173,9 +171,8 @@ class HowToPlay:
             COLOR_WHITE,
         )
         title_rect = title_surface.get_rect(
-            center=(center_x, 98),
+            center=(center_x, 92),
         )
-
         self.screen.blit(title_surface, title_rect)
 
     def _draw_section_title(self, text: str, center_x: int, y: int) -> None:
@@ -190,7 +187,6 @@ class HowToPlay:
         rect = surface.get_rect(
             center=(center_x, y),
         )
-
         self.screen.blit(surface, rect)
 
     def _draw_text_lines(
@@ -215,7 +211,6 @@ class HowToPlay:
                     y + index * line_gap,
                 ),
             )
-
             self.screen.blit(surface, rect)
 
     def _two_columns_size(self, rows: list[tuple[str, str]]) -> tuple[int, int]:
@@ -302,6 +297,7 @@ class HowToPlay:
             left_rect = left_surface.get_rect(
                 midright=(left_right_x, row_y),
             )
+            self.screen.blit(left_surface, left_rect)
 
             right_surface = self.font_text.render(
                 right_label,
@@ -311,8 +307,6 @@ class HowToPlay:
             right_rect = right_surface.get_rect(
                 midleft=(right_left_x, row_y),
             )
-
-            self.screen.blit(left_surface, left_rect)
             self.screen.blit(right_surface, right_rect)
 
     def _draw_objective(self) -> None:

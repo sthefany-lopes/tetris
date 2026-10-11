@@ -52,6 +52,8 @@ class TextToggle:
         if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
             if self.rect.collidepoint(event.pos):
                 self.toggle()
+        elif event.type == pygame.KEYDOWN and event.key == pygame.K_m:
+            self.toggle()
 
     def draw(self, surface: pygame.Surface) -> None:
         """
