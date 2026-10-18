@@ -2,11 +2,16 @@
 Representação de um jogador conectado ao servidor.
 """
 
+from __future__ import annotations
+
 import asyncio
 import logging
 import socket
+from typing import TYPE_CHECKING
 
-from server.match import Match
+if TYPE_CHECKING:
+    from server.match import Match
+
 from shared.protocol import decode, encode
 
 logger = logging.getLogger(__name__)
