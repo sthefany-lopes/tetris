@@ -32,6 +32,7 @@ class NetworkClient:
         self.inbox: queue.Queue[dict] = queue.Queue()
         self._thread: threading.Thread | None = None
         self._alive = False
+        self._closing = False
         self._send_lock = threading.Lock()
 
     def connect(self, host: str, port: int, timeout: float = 5.0) -> None:
@@ -41,7 +42,9 @@ class NetworkClient:
         self.sock = socket.create_connection((host, port), timeout=timeout)
         self.sock.settimeout(None)
         self.sock.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
+
         self._alive = True
+        self._closing = False
         self._thread = threading.Thread(target=self._read_loop, daemon=True)
         self._thread.start()
 
@@ -49,14 +52,18 @@ class NetworkClient:
         """
         Recebe os dados do servidor e adiciona as mensagens à fila de entrada.
         Linhas vazias ou com JSON inválido são ignoradas.
-        Se a conexão for encerrada, adiciona um aviso de desconexão à fila.
+
+        Se a conexão for encerrada pelo servidor ou por erro de rede, adiciona
+        um aviso de desconexão à fila. Se foi `close()` que encerrou, não adiciona.
         """
+        sock = self.sock
         buffer = b""
         try:
             while self._alive:
-                chunk = self.sock.recv(RECV_BUFFER_SIZE)
+                chunk = sock.recv(RECV_BUFFER_SIZE)
                 if not chunk:
                     break
+
                 buffer += chunk
                 while DELIMITER in buffer:
                     line, buffer = buffer.split(DELIMITER, 1)
@@ -67,10 +74,12 @@ class NetworkClient:
                     if message is not None:
                         self.inbox.put(message)
         except OSError:
-            logger.exception("Erro durante a leitura de mensagens.")
+            if not self._closing:
+                logger.exception("Erro durante a leitura de mensagens.")
         finally:
             self._alive = False
-            self.inbox.put({"type": MESSAGE_DISCONNECTED})
+            if not self._closing:
+                self.inbox.put({"type": MESSAGE_DISCONNECTED})
             logger.info("Conexão encerrada.")
 
     def send(self, message: dict) -> bool:
@@ -96,6 +105,7 @@ class NetworkClient:
         Encerra a conexão com o servidor e interrompe a leitura de mensagens.
         Pode ser chamado mais de uma vez sem causar erro.
         """
+        self._closing = True
         self._alive = False
 
         if self.sock is None:
