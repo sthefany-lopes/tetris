@@ -2,11 +2,16 @@
 Cliente de rede para comunicação com o servidor via socket.
 """
 
-import json
 import queue
 import socket
 import threading
 import logging
+from shared.protocol import (
+    DELIMITER,
+    MESSAGE_DISCONNECTED,
+    decode,
+    encode,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -53,19 +58,19 @@ class NetworkClient:
                 if not chunk:
                     break
                 buffer += chunk
-                while b"\n" in buffer:
-                    line, buffer = buffer.split(b"\n", 1)
+                while DELIMITER in buffer:
+                    line, buffer = buffer.split(DELIMITER, 1)
                     if not line.strip():
                         continue
-                    try:
-                        self.inbox.put(json.loads(line))
-                    except json.JSONDecodeError:
-                        continue
+
+                    message = decode(line)
+                    if message is not None:
+                        self.inbox.put(message)
         except OSError:
             logger.exception("Erro durante a leitura de mensagens.")
         finally:
             self._alive = False
-            self.inbox.put({"type": "disconnected"})
+            self.inbox.put({"type": MESSAGE_DISCONNECTED})
             logger.info("Conexão encerrada.")
 
     def send(self, message: dict) -> bool:
@@ -78,10 +83,9 @@ class NetworkClient:
         if self.sock is None:
             return False
 
-        data = (json.dumps(message) + "\n").encode("utf-8")
         try:
             with self._send_lock:
-                self.sock.sendall(data)
+                self.sock.sendall(encode(message))
             return True
         except OSError:
             logger.exception("Erro ao enviar mensagem ao servidor.")
