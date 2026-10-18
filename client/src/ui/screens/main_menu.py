@@ -25,6 +25,7 @@ from src.resources.fonts import get_font
 from src.resources.music import play_music, pause_music, unpause_music
 from src.ui.screens.waiting_room import show_waiting_room
 from src.ui.screens.how_to_play import show_how_to_play
+from src.ui.components.footer import draw_footer
 
 GAME_TITLE = "TETRIS"
 GAME_SUBTITLE = "BATTLE ARENA"
@@ -247,7 +248,7 @@ class MainMenu:
 
         self.music_toggle.draw(self.screen)
 
-        self._draw_footer()
+        draw_footer(self.screen, self.font_footer)
 
     def _draw_header(self) -> None:
         """
@@ -317,32 +318,6 @@ class MainMenu:
             center=(center_x, 214),
         )
         self.screen.blit(tagline_surface, tagline_rect)
-
-    def _draw_footer(self) -> None:
-        """
-        Renderiza as informações exibidas no rodapé da tela.
-        """
-        footer_y = WINDOW_HEIGHT - 20
-
-        left_surface = self.font_footer.render(
-            GAME_MODE_LABEL,
-            True,
-            COLOR_GRAY,
-        )
-        left_rect = left_surface.get_rect(
-            bottomleft=(24, footer_y),
-        )
-        self.screen.blit(left_surface, left_rect)
-
-        right_surface = self.font_footer.render(
-            APP_VERSION,
-            True,
-            COLOR_GRAY,
-        )
-        right_rect = right_surface.get_rect(
-            bottomright=(WINDOW_WIDTH - 24, footer_y),
-        )
-        self.screen.blit(right_surface, right_rect)
 
 
 def show_main_menu(screen: pygame.Surface) -> None:

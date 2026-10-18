@@ -17,6 +17,7 @@ from src.settings import (
 )
 from src.ui.components.text_toggle import TextToggle
 from src.resources.fonts import get_font
+from src.ui.components.footer import draw_footer
 
 WAITING_ROOM_MESSAGE = "WAITING FOR PLAYER"
 WAITING_ROOM_HINT = "Press ESC to cancel"
@@ -84,7 +85,7 @@ class WaitingRoom:
 
         self.music_toggle.draw(self.screen)
 
-        self._draw_footer()
+        draw_footer(self.screen, self.font_footer)
 
     def _draw_message(self) -> None:
         """
@@ -135,32 +136,6 @@ class WaitingRoom:
             center=(center_x, center_y + 40),
         )
         self.screen.blit(hint_surface, hint_rect)
-
-    def _draw_footer(self) -> None:
-        """
-        Renderiza as informações exibidas no rodapé da tela.
-        """
-        footer_y = WINDOW_HEIGHT - 20
-
-        left_surface = self.font_footer.render(
-            GAME_MODE_LABEL,
-            True,
-            COLOR_GRAY,
-        )
-        left_rect = left_surface.get_rect(
-            bottomleft=(24, footer_y),
-        )
-        self.screen.blit(left_surface, left_rect)
-
-        right_surface = self.font_footer.render(
-            APP_VERSION,
-            True,
-            COLOR_GRAY,
-        )
-        right_rect = right_surface.get_rect(
-            bottomright=(WINDOW_WIDTH - 24, footer_y),
-        )
-        self.screen.blit(right_surface, right_rect)
 
 
 def show_waiting_room(screen: pygame.Surface, music_toggle: TextToggle) -> None:
