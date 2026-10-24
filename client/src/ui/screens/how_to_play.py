@@ -12,8 +12,6 @@ from src.settings import (
     COLOR_WHITE,
     COLOR_GRAY,
     COLOR_ACCENT_BLUE,
-    APP_VERSION,
-    GAME_MODE_LABEL,
 )
 from src.ui.components.button import Button
 from src.ui.components.text_toggle import TextToggle

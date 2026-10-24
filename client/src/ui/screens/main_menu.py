@@ -6,7 +6,6 @@ import pygame
 
 from src.settings import (
     WINDOW_WIDTH,
-    WINDOW_HEIGHT,
     FPS,
     COLOR_BACKGROUND,
     COLOR_WHITE,
@@ -16,8 +15,6 @@ from src.settings import (
     COLOR_PIECE_PURPLE,
     COLOR_PIECE_PINK,
     COLOR_PIECE_YELLOW,
-    APP_VERSION,
-    GAME_MODE_LABEL,
 )
 from src.ui.components.button import Button
 from src.ui.components.text_toggle import TextToggle
@@ -256,7 +253,6 @@ class MainMenu:
         """
         center_x = WINDOW_WIDTH // 2
 
-        # Quadrados coloridos representando peças do Tetris
         square_size = 24
         square_gap = 8
 

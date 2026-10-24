@@ -37,10 +37,7 @@ class Button:
         self.callback = callback
         self.highlighted = highlighted
 
-        # Estado controlado pelo mouse
         self.hovered = False
-
-        # Estado controlado pela navegação por teclado
         self.selected = False
 
     def handle_event(self, event: pygame.event.Event) -> None:
