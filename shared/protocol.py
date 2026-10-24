@@ -9,7 +9,7 @@ from collections.abc import Iterator
 
 # Rede
 DEFAULT_HOST = "127.0.0.1"
-DEFAULT_PORT = 10000
+DEFAULT_PORT = 5000
 ENCODING = "utf-8"
 DELIMITER = b"\n"
 

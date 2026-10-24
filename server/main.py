@@ -6,8 +6,9 @@ import argparse
 import asyncio
 import logging
 
-from shared.protocol import DEFAULT_HOST, DEFAULT_PORT
 from server.server import GameServer
+from shared.protocol import DEFAULT_HOST, DEFAULT_PORT
+from shared.logging_config import LOG_LEVELS, setup_logging
 
 logger = logging.getLogger(__name__)
 
@@ -28,6 +29,12 @@ def parse_args() -> argparse.Namespace:
         default=DEFAULT_PORT,
         help="listening port",
     )
+    parser.add_argument(
+        "--log-level",
+        default="INFO",
+        choices=LOG_LEVELS,
+        help="logging level",
+    )
     return parser.parse_args()
 
 
@@ -36,6 +43,8 @@ def main() -> None:
     Executa o servidor.
     """
     args = parse_args()
+    setup_logging(args.log_level)
+
     try:
         asyncio.run(
             GameServer(args.host, args.port).run(),

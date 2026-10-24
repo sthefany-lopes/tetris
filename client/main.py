@@ -2,18 +2,40 @@
 Ponto de entrada do jogo.
 """
 
+import argparse
+import logging
 import sys
 
 import pygame
 
+from shared.logging_config import LOG_LEVELS, setup_logging
 from src.settings import ICON_PATH, WINDOW_WIDTH, WINDOW_HEIGHT, WINDOW_TITLE
 from src.ui.screens.main_menu import show_main_menu
+
+logger = logging.getLogger(__name__)
+
+
+def parse_args() -> argparse.Namespace:
+    """
+    Lê os argumentos de linha de comando.
+    """
+    parser = argparse.ArgumentParser(description="Tetris Client")
+    parser.add_argument(
+        "--log-level",
+        default="INFO",
+        choices=LOG_LEVELS,
+        help="logging level",
+    )
+    return parser.parse_args()
 
 
 def main() -> None:
     """
     Inicializa o jogo e exibe o menu principal.
     """
+    args = parse_args()
+    setup_logging(args.log_level)
+
     pygame.init()
 
     icon = pygame.image.load(ICON_PATH)
