@@ -4,23 +4,24 @@ Estado e regras do jogo de um único jogador.
 
 from dataclasses import dataclass
 
-from shared.protocol import (
+from shared.constants import (
     BOARD_COLUMNS,
     BOARD_ROWS,
-    garbage_for_clear,
-    make_garbage_rows,
-    piece_sequence,
 )
 from src.game.board import Board
+from src.game.garbage import (
+    garbage_for_clear,
+    make_garbage_rows,
+)
 from src.game.pieces import (
     PIECE_ROTATIONS,
     PIECE_SIZES,
-    ROTATION_KICKS,
-    Cell,
-    Cells,
+    Position,
+    Shape,
     piece_value,
     spawn_row,
 )
+from src.game.randomizer import piece_sequence
 
 # Gravidade e progressão de nível
 BASE_FALL_INTERVAL = 0.8
@@ -45,6 +46,17 @@ SOFT_DROP_POINTS = 1
 HARD_DROP_POINTS = 2
 
 
+# Deslocamentos tentados ao rotacionar uma peça
+ROTATION_KICKS = (
+    (0, 0),
+    (-1, 0),
+    (1, 0),
+    (-2, 0),
+    (2, 0),
+    (0, -1),
+)
+
+
 @dataclass
 class ActivePiece:
     """
@@ -57,17 +69,17 @@ class ActivePiece:
     column: int
 
     @property
-    def cells(self) -> Cells:
+    def shape(self) -> Shape:
         """
-        Células da peça na rotação atual.
+        Forma da peça na rotação atual.
         """
         return PIECE_ROTATIONS[self.piece_type][self.rotation]
 
-    def absolute_cells(self) -> list[Cell]:
+    def absolute_cells(self) -> list[Position]:
         """
         Células da peça em coordenadas do tabuleiro.
         """
-        return [(self.row + row, self.column + column) for row, column in self.cells]
+        return [(self.row + row, self.column + column) for row, column in self.shape]
 
 
 class PlayerGame:
@@ -156,7 +168,7 @@ class PlayerGame:
 
         return grid
 
-    def ghost_cells(self) -> list[Cell]:
+    def ghost_cells(self) -> list[Position]:
         """
         Retorna a posição onde a peça atual pousaria.
         """
@@ -165,12 +177,12 @@ class PlayerGame:
             return []
 
         landing_row = piece.row
-        while self.board.is_valid(piece.cells, landing_row + 1, piece.column):
+        while self.board.is_valid(piece.shape, landing_row + 1, piece.column):
             landing_row += 1
 
         return [
             (landing_row + row_offset, piece.column + column_offset)
-            for row_offset, column_offset in piece.cells
+            for row_offset, column_offset in piece.shape
         ]
 
     def move(self, direction: int) -> bool:
@@ -191,13 +203,13 @@ class PlayerGame:
             return False
 
         new_rotation = (piece.rotation + direction) % 4
-        cells = PIECE_ROTATIONS[piece.piece_type][new_rotation]
+        shape = PIECE_ROTATIONS[piece.piece_type][new_rotation]
 
-        for kick_row, kick_column in ROTATION_KICKS:
+        for kick_column, kick_row in ROTATION_KICKS:
             row = piece.row + kick_row
             column = piece.column + kick_column
 
-            if self.board.is_valid(cells, row, column):
+            if self.board.is_valid(shape, row, column):
                 piece.rotation = new_rotation
                 piece.row = row
                 piece.column = column
@@ -265,7 +277,7 @@ class PlayerGame:
         """
         piece = self.current
         return piece is not None and not self.board.is_valid(
-            piece.cells,
+            piece.shape,
             piece.row + 1,
             piece.column,
         )
@@ -280,12 +292,13 @@ class PlayerGame:
 
         row = piece.row + delta_row
         column = piece.column + delta_column
-        if not self.board.is_valid(piece.cells, row, column):
+        if not self.board.is_valid(piece.shape, row, column):
             return False
 
         piece.row = row
         piece.column = column
         self.dirty = True
+
         return True
 
     def _register_adjustment(self) -> None:
@@ -317,7 +330,7 @@ class PlayerGame:
         self._lock_resets = 0
         self.dirty = True
 
-        if self.board.is_valid(piece.cells, piece.row, piece.column):
+        if self.board.is_valid(piece.shape, piece.row, piece.column):
             self.current = piece
         else:
             self.current = None
@@ -336,7 +349,7 @@ class PlayerGame:
         self.dirty = True
 
         fits = self.board.lock(
-            piece.cells,
+            piece.shape,
             piece.row,
             piece.column,
             piece_value(piece.piece_type),

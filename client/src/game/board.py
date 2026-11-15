@@ -3,8 +3,11 @@ Gerencia o tabuleiro de um jogador, incluindo colisões, fixação de peças, re
 linhas completas e inserção de linhas de lixo.
 """
 
-from shared.protocol import BOARD_COLUMNS, BOARD_ROWS, EMPTY_CELL
-from src.game.pieces import Cells
+from src.game.pieces import Shape
+from shared.constants import BOARD_COLUMNS, BOARD_ROWS, PIECE_TYPES
+
+EMPTY_CELL = 0
+GARBAGE_CELL = len(PIECE_TYPES) + 1
 
 
 class Board:
@@ -25,16 +28,16 @@ class Board:
         """
         return [EMPTY_CELL] * BOARD_COLUMNS
 
-    def is_valid(self, cells: Cells, row: int, column: int) -> bool:
+    def is_valid(self, shape: Shape, row: int, column: int) -> bool:
         """
-        Verifica se a peça cabe na posição informada.
+        Verifica se a peça pode ocupar a posição informada.
 
-        Células acima do topo (linha negativa) são permitidas, pois a peça pode girar parcialmente
-        fora da área visível.
+        Posições acima do topo do tabuleiro (linhas negativas) são permitidas,
+        pois a peça pode girar parcialmente fora da área visível.
         """
-        for cell_row, cell_column in cells:
-            board_row = row + cell_row
-            board_column = column + cell_column
+        for shape_row, shape_column in shape:
+            board_row = row + shape_row
+            board_column = column + shape_column
 
             if not 0 <= board_column < BOARD_COLUMNS or board_row >= BOARD_ROWS:
                 return False
@@ -43,22 +46,22 @@ class Board:
 
         return True
 
-    def lock(self, cells: Cells, row: int, column: int, value: int) -> bool:
+    def lock(self, shape: Shape, row: int, column: int, value: int) -> bool:
         """
         Fixa a peça no tabuleiro.
 
-        Retorna `False` se alguma célula ficou acima do topo.
+        Retorna `False` se alguma posição ficou acima do topo.
         """
         fits = True
 
-        for cell_row, cell_column in cells:
-            board_row = row + cell_row
+        for shape_row, shape_column in shape:
+            board_row = row + shape_row
 
             if board_row < 0:
                 fits = False
                 continue
 
-            self.grid[board_row][column + cell_column] = value
+            self.grid[board_row][column + shape_column] = value
 
         return fits
 

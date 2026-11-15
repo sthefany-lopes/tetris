@@ -1,29 +1,14 @@
 """
-Definições compartilhadas entre cliente e servidor: constantes, tipos de mensagem, regras
-do jogo e funções auxiliares do protocolo.
+Definições do protocolo de comunicação compartilhadas entre cliente e servidor.
 """
 
 import json
-import random
-from collections.abc import Iterator
 
 # Rede
 DEFAULT_HOST = "127.0.0.1"
 DEFAULT_PORT = 5000
 ENCODING = "utf-8"
 DELIMITER = b"\n"
-
-
-# Tabuleiro
-BOARD_COLUMNS = 10
-BOARD_ROWS = 20
-
-EMPTY_CELL = 0
-GARBAGE_CELL = 8
-
-
-# Peças
-PIECE_TYPES = ["I", "O", "T", "S", "Z", "J", "L"]
 
 
 # Tipos de mensagem (cliente para o servidor)
@@ -39,53 +24,8 @@ MESSAGE_GAME_END = "game_end"
 MESSAGE_OPPONENT_LEFT = "opponent_left"
 MESSAGE_ERROR = "error"
 
-
 # Local (evento interno do cliente)
 MESSAGE_DISCONNECTED = "disconnected"
-
-
-# Regras do jogo
-ATTACK_TABLE = {2: 1, 3: 2, 4: 4}
-
-
-def garbage_for_clear(lines_cleared: int) -> int:
-    """
-    Retorna quantas linhas de lixo uma limpeza de linhas gera.
-    """
-    return ATTACK_TABLE.get(lines_cleared, 0)
-
-
-def piece_sequence(seed: int) -> Iterator[str]:
-    """
-    Gerador infinito de peças.
-
-    Para a mesma semente, produz sempre a mesma sequência, garantindo peças iguais
-    para os dois jogadores.
-    """
-    rng = random.Random(seed)
-    while True:
-        bag = PIECE_TYPES[:]
-        rng.shuffle(bag)
-        yield from bag
-
-
-def make_garbage_rows(lines: int, hole_seed: int) -> list[list[int]]:
-    """
-    Gera linhas de lixo, cada uma com um buraco em coluna aleatória.
-
-    A mesma semente produz sempre os mesmos buracos.
-    """
-    rng = random.Random(hole_seed)
-    rows = []
-    for _ in range(lines):
-        hole = rng.randrange(BOARD_COLUMNS)
-        rows.append(
-            [
-                EMPTY_CELL if column == hole else GARBAGE_CELL
-                for column in range(BOARD_COLUMNS)
-            ]
-        )
-    return rows
 
 
 def make_attack(lines: int) -> dict:

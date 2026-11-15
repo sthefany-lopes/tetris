@@ -6,14 +6,16 @@ import asyncio
 import logging
 import random
 
-from shared.protocol import (
+from shared.constants import (
     ATTACK_TABLE,
     BOARD_COLUMNS,
     BOARD_ROWS,
+    PIECE_TYPES,
+)
+from shared.protocol import (
     MESSAGE_ATTACK,
     MESSAGE_GAME_OVER,
     MESSAGE_STATE,
-    PIECE_TYPES,
     make_error,
     make_game_end,
     make_garbage,

@@ -4,8 +4,8 @@ Definição das peças do jogo e de suas rotações.
 
 from shared.protocol import PIECE_TYPES
 
-Cell = tuple[int, int]
-Cells = tuple[Cell, ...]
+Position = tuple[int, int]
+Shape = tuple[Position, ...]
 
 
 _BASE_SHAPES = {
@@ -17,35 +17,25 @@ _BASE_SHAPES = {
     "J": (3, ((0, 0), (1, 0), (1, 1), (1, 2))),
     "L": (3, ((0, 2), (1, 0), (1, 1), (1, 2))),
 }
+
 PIECE_SIZES = {piece_type: size for piece_type, (size, _) in _BASE_SHAPES.items()}
 
 
-# Deslocamentos tentados ao rotacionar uma peça
-ROTATION_KICKS = (
-    (0, 0),
-    (0, -1),
-    (0, 1),
-    (0, -2),
-    (0, 2),
-    (-1, 0),
-)
-
-
-def _rotate_clockwise(cells: Cells, size: int) -> Cells:
+def _rotate_clockwise(shape: Shape, size: int) -> Shape:
     """
-    Gira as células 90 graus no sentido horário dentro da matriz quadrada.
+    Retorna a forma resultante da rotação de 90 graus no sentido horário.
     """
-    return tuple((column, size - 1 - row) for row, column in cells)
+    return tuple((column, size - 1 - row) for row, column in shape)
 
 
-def _build_rotations() -> dict[str, list[Cells]]:
+def _build_rotations() -> dict[str, list[Shape]]:
     """
     Calcula as quatro rotações de cada peça.
     """
     rotations = {}
 
-    for piece_type, (size, cells) in _BASE_SHAPES.items():
-        states = [cells]
+    for piece_type, (size, shape) in _BASE_SHAPES.items():
+        states = [shape]
         for _ in range(3):
             states.append(_rotate_clockwise(states[-1], size))
         rotations[piece_type] = states
