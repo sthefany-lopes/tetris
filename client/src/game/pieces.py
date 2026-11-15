@@ -4,7 +4,8 @@ Definição das peças do jogo e de suas rotações.
 
 from shared.protocol import PIECE_TYPES
 
-Cells = tuple[tuple[int, int], ...]
+Cell = tuple[int, int]
+Cells = tuple[Cell, ...]
 
 
 _BASE_SHAPES = {
@@ -16,10 +17,18 @@ _BASE_SHAPES = {
     "J": (3, ((0, 0), (1, 0), (1, 1), (1, 2))),
     "L": (3, ((0, 2), (1, 0), (1, 1), (1, 2))),
 }
+PIECE_SIZES = {piece_type: size for piece_type, (size, _) in _BASE_SHAPES.items()}
 
-PIECE_SIZES = {
-    piece_type: size for piece_type, (size, _) in _BASE_SHAPES.items()
-}
+
+# Deslocamentos tentados ao rotacionar uma peça
+ROTATION_KICKS = (
+    (0, 0),
+    (0, -1),
+    (0, 1),
+    (0, -2),
+    (0, 2),
+    (-1, 0),
+)
 
 
 def _rotate_clockwise(cells: Cells, size: int) -> Cells:
@@ -38,9 +47,7 @@ def _build_rotations() -> dict[str, list[Cells]]:
     for piece_type, (size, cells) in _BASE_SHAPES.items():
         states = [cells]
         for _ in range(3):
-            states.append(
-                _rotate_clockwise(states[-1], size),
-            )
+            states.append(_rotate_clockwise(states[-1], size))
         rotations[piece_type] = states
 
     return rotations
