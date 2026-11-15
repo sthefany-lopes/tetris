@@ -5,8 +5,7 @@ Geração determinística de elementos aleatórios do jogo.
 import random
 from collections.abc import Iterator
 
-from shared.constants import BOARD_COLUMNS
-from shared.protocol import PIECE_TYPES
+from shared.constants import BOARD_COLUMNS, PIECE_TYPES
 
 
 def piece_sequence(seed: int) -> Iterator[str]:

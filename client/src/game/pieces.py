@@ -2,7 +2,7 @@
 Definição das peças do jogo e de suas rotações.
 """
 
-from shared.protocol import PIECE_TYPES
+from shared.constants import PIECE_TYPES
 
 Position = tuple[int, int]
 Shape = tuple[Position, ...]
