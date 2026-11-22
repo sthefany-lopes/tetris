@@ -9,6 +9,8 @@ import sys
 import pygame
 
 from shared.logging_config import LOG_LEVELS, setup_logging
+from shared.protocol import DEFAULT_HOST, DEFAULT_PORT
+from src.network.server_address import set_server_address
 from src.settings import ICON_PATH, WINDOW_WIDTH, WINDOW_HEIGHT, WINDOW_TITLE
 from src.ui.screens.main_menu import show_main_menu
 
@@ -20,6 +22,17 @@ def parse_args() -> argparse.Namespace:
     Lê os argumentos de linha de comando.
     """
     parser = argparse.ArgumentParser(description="Tetris Client")
+    parser.add_argument(
+        "--host",
+        default=DEFAULT_HOST,
+        help="server address",
+    )
+    parser.add_argument(
+        "--port",
+        type=int,
+        default=DEFAULT_PORT,
+        help="server port",
+    )
     parser.add_argument(
         "--log-level",
         default="INFO",
@@ -35,6 +48,7 @@ def main() -> None:
     """
     args = parse_args()
     setup_logging(args.log_level)
+    set_server_address(args.host, args.port)
 
     pygame.init()
 

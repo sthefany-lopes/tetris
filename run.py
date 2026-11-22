@@ -5,7 +5,7 @@ Comandos disponíveis:
     Servidor:
         python run.py server [--host HOST] [--port PORTA] [--log-level NÍVEL]
     Cliente:
-        python run.py client [--log-level NÍVEL]
+        python run.py client [--host HOST] [--port PORTA] [--log-level NÍVEL]
 
 Exemplos de uso:
     Iniciar o servidor com as configurações padrão:
@@ -14,10 +14,12 @@ Exemplos de uso:
         python run.py server --log-level DEBUG
     Iniciar o servidor com host e porta personalizados:
         python run.py server --host 127.0.0.1 --port 8080
-    Iniciar o cliente:
+    Iniciar o cliente com as configurações padrão:
         python run.py client
     Iniciar o cliente com logs detalhados:
         python run.py client --log-level DEBUG
+    Iniciar o cliente apontando para um servidor específico:
+        python run.py client --host 192.168.0.10 --port 8080
 
 Parâmetros do servidor:
     --host:
@@ -32,6 +34,12 @@ Parâmetros do servidor:
         Padrão: INFO.
 
 Parâmetros do cliente:
+    --host:
+        Endereço do servidor ao qual o cliente se conecta.
+        Padrão: 127.0.0.1.
+    --port:
+        Porta do servidor.
+        Padrão: 5000.
     --log-level:
         Nível de detalhe dos logs.
         Opções: DEBUG, INFO, WARNING, ERROR, CRITICAL.
