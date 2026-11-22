@@ -6,12 +6,11 @@ from typing import Callable
 
 import pygame
 
-from src.settings import (
-    COLOR_BUTTON_IDLE,
-    COLOR_BUTTON_HOVER,
-    COLOR_BUTTON_BORDER_HIGHLIGHT,
-    COLOR_WHITE,
-)
+from src.settings import COLOR_WHITE
+
+COLOR_BUTTON_IDLE = (35, 35, 54)
+COLOR_BUTTON_HOVER = (50, 50, 72)
+COLOR_BUTTON_BORDER_HIGHLIGHT = (129, 140, 248)
 
 
 class Button:

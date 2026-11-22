@@ -11,19 +11,17 @@ from src.settings import (
     COLOR_WHITE,
     COLOR_GRAY,
     COLOR_ACCENT_BLUE,
-    COLOR_PIECE_CYAN,
-    COLOR_PIECE_PURPLE,
-    COLOR_PIECE_PINK,
-    COLOR_PIECE_YELLOW,
 )
 from src.ui.components.button import Button
 from src.ui.components.text_toggle import TextToggle
 from src.resources.fonts import get_font
 from src.resources.music import play_music, pause_music, unpause_music
+from src.ui.screens.game import show_game
 from src.ui.screens.waiting_room import show_waiting_room
 from src.ui.screens.how_to_play import show_how_to_play
 from src.ui.components.footer import draw_footer
 
+# Textos
 GAME_TITLE = "TETRIS"
 GAME_SUBTITLE = "BATTLE ARENA"
 GAME_TAGLINE = "Two players • One battle"
@@ -34,6 +32,13 @@ MENU_LABEL_EXIT = "EXIT"
 
 MENU_LABEL_MUSIC_ON = "Music: ON"
 MENU_LABEL_MUSIC_OFF = "Music: OFF"
+
+
+# Cores
+COLOR_PIECE_CYAN = (0, 255, 255)
+COLOR_PIECE_PURPLE = (128, 0, 255)
+COLOR_PIECE_PINK = (255, 0, 128)
+COLOR_PIECE_YELLOW = (255, 215, 0)
 
 
 class MainMenu:
@@ -125,9 +130,17 @@ class MainMenu:
 
     def on_play_online(self) -> None:
         """
-        Inicia a ação para entrar no modo multiplayer online.
+        Entra na sala de espera e, se um adversário for encontrado, inicia a partida.
         """
-        show_waiting_room(self.screen, self.music_toggle)
+        match = show_waiting_room(self.screen, self.music_toggle)
+
+        if match is not None:
+            network, seed, player_id = match
+            try:
+                show_game(self.screen, self.music_toggle, network, seed, player_id)
+            finally:
+                network.close()
+
         self.last_mouse_position = pygame.mouse.get_pos()
 
     def on_how_to_play(self) -> None:
